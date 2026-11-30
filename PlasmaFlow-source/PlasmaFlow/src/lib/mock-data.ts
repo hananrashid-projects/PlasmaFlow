@@ -264,6 +264,90 @@ export const performance = constants.times.map((time) => ({
   off: calculatePrediction({ ...defaultInputs, time, plasma: false }).recovery,
   on: calculatePrediction({ ...defaultInputs, time, plasma: true }).recovery,
 }));
+const workbookDatasetUrl = "/data/plasma-project.xlsx";
+
+type SpreadsheetRow = Array<string | number | boolean | null | undefined>;
+
+function findHeaderRow(rows: SpreadsheetRow[], requiredColumn: string) {
+  const index = rows.findIndex((row) => row.includes(requiredColumn));
+  if (index === -1) throw new Error(`Missing ${requiredColumn} header in workbook.`);
+  return index;
+}
+
+function columnIndex(headers: SpreadsheetRow, name: string) {
+  const index = headers.findIndex((value) => value === name);
+  if (index === -1) throw new Error(`Missing ${name} column in workbook.`);
+  return index;
+}
+
+function numberValue(value: unknown) {
+  const number = typeof value === "number" ? value : Number(value);
+  return Number.isFinite(number) ? number : 0;
+}
+
+async function loadWorkbookRuns(): Promise<Run[]> {
+  const response = await fetch(workbookDatasetUrl);
+  if (!response.ok) throw new Error(`Could not load project workbook (${response.status}).`);
+
+  const XLSX = await import("xlsx");
+  const workbook = XLSX.read(await response.arrayBuffer(), { type: "array" });
+  const measurementsSheet = workbook.Sheets["Measurements Dataset"];
+  if (!measurementsSheet) throw new Error("The Measurement Dataset worksheet is missing.");
+
+  const rows = XLSX.utils.sheet_to_json<SpreadsheetRow>(measurementsSheet, {
+    header: 1,
+    defval: null,
+  });
+  const headerRow = findHeaderRow(rows, "Run ID");
+  const headers = rows[headerRow] ?? [];
+  const columns = {
+    id: columnIndex(headers, "Run ID"),
+    condition: columnIndex(headers, "Condition ID"),
+    plasma: columnIndex(headers, "Plasma"),
+    replicate: columnIndex(headers, "Replicate"),
+    temperature: columnIndex(headers, "Target T (°C)"),
+    time: columnIndex(headers, "Time (min)"),
+    sample: columnIndex(headers, "Sample"),
+    mass: columnIndex(headers, "Condensate mass (g)"),
+    recovery: columnIndex(headers, "Process recovery (%)"),
+    ph: columnIndex(headers, "pH Avg"),
+    orp: columnIndex(headers, "ORP Avg (mV)"),
+    conductivity: columnIndex(headers, "Cond. Avg"),
+    conductivityUnit: columnIndex(headers, "Unit"),
+    tension: columnIndex(headers, "SFT Avg (mN/m)"),
+  };
+
+  const runs = rows.slice(headerRow + 1).flatMap((row) => {
+    const id = String(row[columns.id] ?? "").trim();
+    const sample = String(row[columns.sample] ?? "").trim().toLowerCase();
+    if (!/^R\d+$/.test(id) || sample !== "distillate") return [];
+    const mass = numberValue(row[columns.mass]);
+    const time = numberValue(row[columns.time]);
+    const conductivity = numberValue(row[columns.conductivity]);
+    const conductivityUnit = String(row[columns.conductivityUnit] ?? "").toLowerCase();
+    return [{
+      id,
+      condition: String(row[columns.condition] ?? "Unknown").trim(),
+      plasma: String(row[columns.plasma] ?? "").trim(),
+      replicate: numberValue(row[columns.replicate]),
+      temperature: numberValue(row[columns.temperature]),
+      time,
+      mass,
+      recovery: numberValue(row[columns.recovery]),
+      rate: time ? mass / time : 0,
+      ph: numberValue(row[columns.ph]),
+      orp: numberValue(row[columns.orp]),
+      conductivity: conductivityUnit.includes("µs") || conductivityUnit.includes("μs")
+        ? conductivity / 1000
+        : conductivity,
+      tension: numberValue(row[columns.tension]),
+    }];
+  });
+  if (runs.length === 0) throw new Error("No distillate records were found in Measurement Dataset.");
+  return runs;
+}
+
+let workbookRuns: Promise<Run[]> | undefined;
 // Frontend-only integration boundary. Replace these implementations with API calls later.
 const demoResponse = async <T>(data: T): Promise<T> => {
   await new Promise((resolve) => setTimeout(resolve, 450));
@@ -273,4 +357,11 @@ export const getPrediction = (input: Inputs) => demoResponse(calculatePrediction
 export const getModelMetrics = () => demoResponse(modelData);
 export const getFeatureImportance = (model: Model) =>
   demoResponse(modelData.find((item) => item.name === model)?.importance ?? [0, 0, 0]);
-export const getDatasetRuns = () => demoResponse(dataset);
+export const getDatasetRuns = () => {
+  if (typeof window === "undefined") return demoResponse(dataset);
+  workbookRuns ??= loadWorkbookRuns().catch((error) => {
+    console.error("Using bundled fallback runs because the workbook could not be loaded.", error);
+    return dataset;
+  });
+  return workbookRuns;
+};

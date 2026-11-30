@@ -887,14 +887,14 @@ export function Dataset() {
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = "plasma-demo-runs.csv";
+    a.download = "plasma-measurement-dataset.csv";
     a.click();
     URL.revokeObjectURL(url);
   }
   return (
     <Page
       title="Dataset explorer"
-      subtitle="Inspect the 54 illustrative runs and variability across three replicates."
+      subtitle="Inspect the 54 distillate records from the Measurement Dataset worksheet."
       action={
         <Button variant="outline" disabled={!filtered.length} onClick={download}>
           <Download />
@@ -964,16 +964,16 @@ export function Dataset() {
           <RotateCcw />
           Reset filters
         </Button>
-        <span className="badge mb-1">{filtered.length} / 54 runs · Demo data</span>
+        <span className="badge mb-1">{filtered.length} / 54 runs · Measurement Dataset</span>
       </div>
       {status === "loading" ? (
         <div className="p-12 flex gap-3 justify-center">
           <LoaderCircle className="animate-spin" />
-          Loading demo runs…
+          Loading Measurement Dataset…
         </div>
       ) : status === "error" ? (
         <Note>
-          Demo runs could not be loaded.
+          Measurement Dataset could not be loaded.
           <Button
             variant="outline"
             onClick={() => {
