@@ -1,0 +1,6 @@
+- [x] Build the shared research dashboard and eight pages.
+- [x] Add centralized demo data and functional prediction, model, and dataset controls.
+- [x] Verify scientific constants, supplied plasma effects, and desktop/mobile flows.
+- [x] Expand prediction models, targets, temperature selection, and run-time choices every 5 minutes.
+- [x] Add editable setup constants with voltage and plasma-to-liquid gap; remove vacuum.
+- [x] Test the expanded prediction and constants flows.
