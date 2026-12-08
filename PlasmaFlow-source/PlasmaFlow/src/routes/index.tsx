@@ -4,7 +4,7 @@ import { pageHead } from "@/components/dashboard/shell";
 export const Route = createFileRoute("/")({
   head: () =>
     pageHead(
-      "Overview",
+      "Dashboard",
       "Experimental analysis and ML-assisted plasma desalination process optimization.",
     ),
   component: Overview,

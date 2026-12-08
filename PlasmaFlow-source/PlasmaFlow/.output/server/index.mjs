@@ -23,6 +23,13 @@ var public_assets_data_default = {
 		"size": 20373,
 		"path": "../public/favicon.ico"
 	},
+	"/assets/constants-MT1jN9W7.js": {
+		"type": "text/javascript; charset=utf-8",
+		"etag": "\"47-Fgj5c+GNlqFJzxRiuB98n1KZ8rM\"",
+		"mtime": "2026-12-07T07:50:28.859Z",
+		"size": 71,
+		"path": "../public/assets/constants-MT1jN9W7.js"
+	},
 	"/robots.txt": {
 		"type": "text/plain; charset=utf-8",
 		"etag": "\"a0-CKGXSIe7TSsqDTmGm/nY1t/o5d0\"",
@@ -30,95 +37,116 @@ var public_assets_data_default = {
 		"size": 160,
 		"path": "../public/robots.txt"
 	},
-	"/assets/constants-DwQY-9Vb.js": {
+	"/assets/feature-importance-RV0hTRqr.js": {
 		"type": "text/javascript; charset=utf-8",
-		"etag": "\"47-eeJHxRjbIw2coQRWA1OsEzVbHYM\"",
-		"mtime": "2026-11-30T09:51:15.132Z",
+		"etag": "\"47-AKcIRn9YrZvMzi/2DCPM/W/DziE\"",
+		"mtime": "2026-12-07T07:50:28.862Z",
 		"size": 71,
-		"path": "../public/assets/constants-DwQY-9Vb.js"
+		"path": "../public/assets/feature-importance-RV0hTRqr.js"
 	},
-	"/assets/dataset-explorer-B0d8Hn8-.js": {
+	"/assets/model-comparison-CfmNdnrm.js": {
 		"type": "text/javascript; charset=utf-8",
-		"etag": "\"47-trLf85oYvrI71BkXxajjqxNqNXc\"",
-		"mtime": "2026-11-30T09:51:15.134Z",
+		"etag": "\"47-hU0aNjwQ1lksY8kgEBEYmb45bYQ\"",
+		"mtime": "2026-12-07T07:50:28.864Z",
 		"size": 71,
-		"path": "../public/assets/dataset-explorer-B0d8Hn8-.js"
+		"path": "../public/assets/model-comparison-CfmNdnrm.js"
 	},
-	"/assets/feature-importance-Dm8qITHT.js": {
+	"/assets/dataset-explorer-DkpQOLnO.js": {
 		"type": "text/javascript; charset=utf-8",
-		"etag": "\"47-093nfyOhvEqh7pOniSC0+u5SsMY\"",
-		"mtime": "2026-11-30T09:51:15.135Z",
+		"etag": "\"47-FMrJvfj5pTl6XvpGZqfhimEqtFk\"",
+		"mtime": "2026-12-07T07:50:28.861Z",
 		"size": 71,
-		"path": "../public/assets/feature-importance-Dm8qITHT.js"
+		"path": "../public/assets/dataset-explorer-DkpQOLnO.js"
 	},
-	"/assets/model-comparison-BtKnrTjT.js": {
+	"/assets/optimize-parameters-B-wL3R-p.js": {
 		"type": "text/javascript; charset=utf-8",
-		"etag": "\"47-0kQmWFP2gWL6ANc0o+5XyEvl9F8\"",
-		"mtime": "2026-11-30T09:51:15.135Z",
+		"etag": "\"47-/0dTXtf/HUXhGqYYKkQc7zM/FPs\"",
+		"mtime": "2026-12-07T07:50:28.866Z",
 		"size": 71,
-		"path": "../public/assets/model-comparison-BtKnrTjT.js"
+		"path": "../public/assets/optimize-parameters-B-wL3R-p.js"
 	},
-	"/assets/plasma-benefit-map-CIX8cZMa.js": {
+	"/assets/plasma-benefit-map-DxW9mCan.js": {
 		"type": "text/javascript; charset=utf-8",
-		"etag": "\"47-3fAvzIpaQyDLgbKXdp7yu99eSpI\"",
-		"mtime": "2026-11-30T09:51:15.138Z",
+		"etag": "\"47-LG4RrhWv2lh8NtZbJ+KL9Y84JEk\"",
+		"mtime": "2026-12-07T07:50:28.869Z",
 		"size": 71,
-		"path": "../public/assets/plasma-benefit-map-CIX8cZMa.js"
+		"path": "../public/assets/plasma-benefit-map-DxW9mCan.js"
 	},
-	"/assets/index-CaY4MHKF.js": {
+	"/assets/index-C0Mow3_n.js": {
 		"type": "text/javascript; charset=utf-8",
-		"etag": "\"67a01-5aOu5uIq9e6DOu+MPYIlvxa9whk\"",
-		"mtime": "2026-11-30T09:51:15.132Z",
-		"size": 424449,
-		"path": "../public/assets/index-CaY4MHKF.js"
+		"etag": "\"69492-uraiZ9i+2lB0RreRi0sDhoEH/tY\"",
+		"mtime": "2026-12-07T07:50:28.857Z",
+		"size": 431250,
+		"path": "../public/assets/index-C0Mow3_n.js"
 	},
-	"/assets/project-information-C6UAMYLb.js": {
+	"/assets/project-information-CkaCjulG.js": {
 		"type": "text/javascript; charset=utf-8",
-		"etag": "\"47-5504CHJk0BVnBVi+r9MBKLx9zwI\"",
-		"mtime": "2026-11-30T09:51:15.139Z",
+		"etag": "\"47-szwKUcyoiqlWp4+QJqi2q1UU+io\"",
+		"mtime": "2026-12-07T07:50:28.871Z",
 		"size": 71,
-		"path": "../public/assets/project-information-C6UAMYLb.js"
+		"path": "../public/assets/project-information-CkaCjulG.js"
 	},
-	"/assets/routes-DJbVtir4.js": {
+	"/assets/routes-C6Ls3z3N.js": {
 		"type": "text/javascript; charset=utf-8",
-		"etag": "\"47-AKX2oq1fCpN80P/1ZOEqWAnaJ08\"",
-		"mtime": "2026-11-30T09:51:15.140Z",
+		"etag": "\"47-OcILYVqizL+JEIxdChnoLXmN+e4\"",
+		"mtime": "2026-12-07T07:50:28.872Z",
 		"size": 71,
-		"path": "../public/assets/routes-DJbVtir4.js"
+		"path": "../public/assets/routes-C6Ls3z3N.js"
 	},
-	"/assets/run-prediction-DPWtsllp.js": {
+	"/assets/run-history-D60dQwUU.js": {
 		"type": "text/javascript; charset=utf-8",
-		"etag": "\"47-OGALsvsVUp853+9ejppJt9XSkpA\"",
-		"mtime": "2026-11-30T09:51:15.141Z",
+		"etag": "\"47-4fuxZIzjuU+ZpD3+KdUNC+l5Rx8\"",
+		"mtime": "2026-12-07T07:50:28.873Z",
 		"size": 71,
-		"path": "../public/assets/run-prediction-DPWtsllp.js"
+		"path": "../public/assets/run-history-D60dQwUU.js"
 	},
-	"/assets/pages-C9g1XJ2_.js": {
+	"/assets/run-prediction-BNMU52BX.js": {
 		"type": "text/javascript; charset=utf-8",
-		"etag": "\"6d0e3-SeNJF5TgiFehy1D4JWc5KQiMExo\"",
-		"mtime": "2026-11-30T09:51:15.137Z",
-		"size": 446691,
-		"path": "../public/assets/pages-C9g1XJ2_.js"
+		"etag": "\"47-gcgU3YADxK3Xhv+YJbb0u+HKOFI\"",
+		"mtime": "2026-12-07T07:50:28.877Z",
+		"size": 71,
+		"path": "../public/assets/run-prediction-BNMU52BX.js"
 	},
-	"/assets/styles-DEdro98Q.css": {
+	"/assets/water-analysis-DpKYoAiM.js": {
+		"type": "text/javascript; charset=utf-8",
+		"etag": "\"47-n3sW2tm9PmE2D0sfR2EC4Zp0XXo\"",
+		"mtime": "2026-12-07T07:50:28.878Z",
+		"size": 71,
+		"path": "../public/assets/water-analysis-DpKYoAiM.js"
+	},
+	"/assets/water-properties-XGfNBN0D.js": {
+		"type": "text/javascript; charset=utf-8",
+		"etag": "\"47-J0ZeRscXb/LIGnELaMAqi9zorlM\"",
+		"mtime": "2026-12-07T07:50:28.880Z",
+		"size": 71,
+		"path": "../public/assets/water-properties-XGfNBN0D.js"
+	},
+	"/assets/styles-CSuQQSOa.css": {
 		"type": "text/css; charset=utf-8",
-		"etag": "\"12c19-Rxb5EEWvgX5cDs4xxVS2mwlkIH8\"",
-		"mtime": "2026-11-30T09:51:15.143Z",
-		"size": 76825,
-		"path": "../public/assets/styles-DEdro98Q.css"
+		"etag": "\"132a7-NnuKF+Gpza9QJPpzRHP59QUXSVg\"",
+		"mtime": "2026-12-07T07:50:28.883Z",
+		"size": 78503,
+		"path": "../public/assets/styles-CSuQQSOa.css"
 	},
 	"/assets/xlsx-BivLitlN.js": {
 		"type": "text/javascript; charset=utf-8",
 		"etag": "\"67895-dC+M2iqlwnWyy5rqDFNMq/jNNIE\"",
-		"mtime": "2026-11-30T09:51:15.142Z",
+		"mtime": "2026-12-07T07:50:28.881Z",
 		"size": 424085,
 		"path": "../public/assets/xlsx-BivLitlN.js"
 	},
+	"/assets/pages-UZ0gqGTl.js": {
+		"type": "text/javascript; charset=utf-8",
+		"etag": "\"80bc4-/tioze4tGxPW0oYiqc4XAeNLs+8\"",
+		"mtime": "2026-12-07T07:50:28.868Z",
+		"size": 527300,
+		"path": "../public/assets/pages-UZ0gqGTl.js"
+	},
 	"/data/plasma-project.xlsx": {
 		"type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-		"etag": "\"3da260-zTJc/BmxetTJKh++YwtYSf8WtBA\"",
-		"mtime": "2026-11-27T16:14:56.715Z",
-		"size": 4039264,
+		"etag": "\"3e1a7c-vFFgNw9oMs5W3HrDkQTExnUJEMc\"",
+		"mtime": "2026-12-06T07:49:18.429Z",
+		"size": 4070012,
 		"path": "../public/data/plasma-project.xlsx"
 	}
 };

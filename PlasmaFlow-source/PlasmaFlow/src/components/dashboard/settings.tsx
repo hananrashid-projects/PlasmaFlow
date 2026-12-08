@@ -29,8 +29,7 @@ export function ResearchSettingsProvider({ children }: { children: ReactNode }) 
       const restored = { ...defaultResearchSettings };
       for (const key of settingKeys) {
         const value = parsed[key];
-        if (typeof value === "number" && Number.isFinite(value) && value > 0)
-          restored[key] = value;
+        if (typeof value === "number" && Number.isFinite(value) && value > 0) restored[key] = value;
       }
       setSettings(restored);
     } catch {

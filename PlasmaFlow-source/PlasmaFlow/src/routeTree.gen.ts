@@ -14,9 +14,13 @@ import { Route as ConstantsRouteImport } from './routes/constants'
 import { Route as DatasetExplorerRouteImport } from './routes/dataset-explorer'
 import { Route as FeatureImportanceRouteImport } from './routes/feature-importance'
 import { Route as ModelComparisonRouteImport } from './routes/model-comparison'
+import { Route as OptimizeParametersRouteImport } from './routes/optimize-parameters'
 import { Route as PlasmaBenefitMapRouteImport } from './routes/plasma-benefit-map'
 import { Route as ProjectInformationRouteImport } from './routes/project-information'
+import { Route as RunHistoryRouteImport } from './routes/run-history'
 import { Route as RunPredictionRouteImport } from './routes/run-prediction'
+import { Route as WaterAnalysisRouteImport } from './routes/water-analysis'
+import { Route as WaterPropertiesRouteImport } from './routes/water-properties'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -43,6 +47,11 @@ const ModelComparisonRoute = ModelComparisonRouteImport.update({
   path: '/model-comparison',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OptimizeParametersRoute = OptimizeParametersRouteImport.update({
+  id: '/optimize-parameters',
+  path: '/optimize-parameters',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlasmaBenefitMapRoute = PlasmaBenefitMapRouteImport.update({
   id: '/plasma-benefit-map',
   path: '/plasma-benefit-map',
@@ -53,9 +62,24 @@ const ProjectInformationRoute = ProjectInformationRouteImport.update({
   path: '/project-information',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RunHistoryRoute = RunHistoryRouteImport.update({
+  id: '/run-history',
+  path: '/run-history',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RunPredictionRoute = RunPredictionRouteImport.update({
   id: '/run-prediction',
   path: '/run-prediction',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WaterAnalysisRoute = WaterAnalysisRouteImport.update({
+  id: '/water-analysis',
+  path: '/water-analysis',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WaterPropertiesRoute = WaterPropertiesRouteImport.update({
+  id: '/water-properties',
+  path: '/water-properties',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -65,9 +89,13 @@ export interface FileRoutesByFullPath {
   '/dataset-explorer': typeof DatasetExplorerRoute
   '/feature-importance': typeof FeatureImportanceRoute
   '/model-comparison': typeof ModelComparisonRoute
+  '/optimize-parameters': typeof OptimizeParametersRoute
   '/plasma-benefit-map': typeof PlasmaBenefitMapRoute
   '/project-information': typeof ProjectInformationRoute
+  '/run-history': typeof RunHistoryRoute
   '/run-prediction': typeof RunPredictionRoute
+  '/water-analysis': typeof WaterAnalysisRoute
+  '/water-properties': typeof WaterPropertiesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -75,9 +103,13 @@ export interface FileRoutesByTo {
   '/dataset-explorer': typeof DatasetExplorerRoute
   '/feature-importance': typeof FeatureImportanceRoute
   '/model-comparison': typeof ModelComparisonRoute
+  '/optimize-parameters': typeof OptimizeParametersRoute
   '/plasma-benefit-map': typeof PlasmaBenefitMapRoute
   '/project-information': typeof ProjectInformationRoute
+  '/run-history': typeof RunHistoryRoute
   '/run-prediction': typeof RunPredictionRoute
+  '/water-analysis': typeof WaterAnalysisRoute
+  '/water-properties': typeof WaterPropertiesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -86,9 +118,13 @@ export interface FileRoutesById {
   '/dataset-explorer': typeof DatasetExplorerRoute
   '/feature-importance': typeof FeatureImportanceRoute
   '/model-comparison': typeof ModelComparisonRoute
+  '/optimize-parameters': typeof OptimizeParametersRoute
   '/plasma-benefit-map': typeof PlasmaBenefitMapRoute
   '/project-information': typeof ProjectInformationRoute
+  '/run-history': typeof RunHistoryRoute
   '/run-prediction': typeof RunPredictionRoute
+  '/water-analysis': typeof WaterAnalysisRoute
+  '/water-properties': typeof WaterPropertiesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -98,9 +134,13 @@ export interface FileRouteTypes {
     | '/dataset-explorer'
     | '/feature-importance'
     | '/model-comparison'
+    | '/optimize-parameters'
     | '/plasma-benefit-map'
     | '/project-information'
+    | '/run-history'
     | '/run-prediction'
+    | '/water-analysis'
+    | '/water-properties'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -108,9 +148,13 @@ export interface FileRouteTypes {
     | '/dataset-explorer'
     | '/feature-importance'
     | '/model-comparison'
+    | '/optimize-parameters'
     | '/plasma-benefit-map'
     | '/project-information'
+    | '/run-history'
     | '/run-prediction'
+    | '/water-analysis'
+    | '/water-properties'
   id:
     | '__root__'
     | '/'
@@ -118,9 +162,13 @@ export interface FileRouteTypes {
     | '/dataset-explorer'
     | '/feature-importance'
     | '/model-comparison'
+    | '/optimize-parameters'
     | '/plasma-benefit-map'
     | '/project-information'
+    | '/run-history'
     | '/run-prediction'
+    | '/water-analysis'
+    | '/water-properties'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -129,9 +177,13 @@ export interface RootRouteChildren {
   DatasetExplorerRoute: typeof DatasetExplorerRoute
   FeatureImportanceRoute: typeof FeatureImportanceRoute
   ModelComparisonRoute: typeof ModelComparisonRoute
+  OptimizeParametersRoute: typeof OptimizeParametersRoute
   PlasmaBenefitMapRoute: typeof PlasmaBenefitMapRoute
   ProjectInformationRoute: typeof ProjectInformationRoute
+  RunHistoryRoute: typeof RunHistoryRoute
   RunPredictionRoute: typeof RunPredictionRoute
+  WaterAnalysisRoute: typeof WaterAnalysisRoute
+  WaterPropertiesRoute: typeof WaterPropertiesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -171,6 +223,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ModelComparisonRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/optimize-parameters': {
+      id: '/optimize-parameters'
+      path: '/optimize-parameters'
+      fullPath: '/optimize-parameters'
+      preLoaderRoute: typeof OptimizeParametersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/plasma-benefit-map': {
       id: '/plasma-benefit-map'
       path: '/plasma-benefit-map'
@@ -185,11 +244,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectInformationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/run-history': {
+      id: '/run-history'
+      path: '/run-history'
+      fullPath: '/run-history'
+      preLoaderRoute: typeof RunHistoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/run-prediction': {
       id: '/run-prediction'
       path: '/run-prediction'
       fullPath: '/run-prediction'
       preLoaderRoute: typeof RunPredictionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/water-analysis': {
+      id: '/water-analysis'
+      path: '/water-analysis'
+      fullPath: '/water-analysis'
+      preLoaderRoute: typeof WaterAnalysisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/water-properties': {
+      id: '/water-properties'
+      path: '/water-properties'
+      fullPath: '/water-properties'
+      preLoaderRoute: typeof WaterPropertiesRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -201,9 +281,13 @@ const rootRouteChildren: RootRouteChildren = {
   DatasetExplorerRoute: DatasetExplorerRoute,
   FeatureImportanceRoute: FeatureImportanceRoute,
   ModelComparisonRoute: ModelComparisonRoute,
+  OptimizeParametersRoute: OptimizeParametersRoute,
   PlasmaBenefitMapRoute: PlasmaBenefitMapRoute,
   ProjectInformationRoute: ProjectInformationRoute,
+  RunHistoryRoute: RunHistoryRoute,
   RunPredictionRoute: RunPredictionRoute,
+  WaterAnalysisRoute: WaterAnalysisRoute,
+  WaterPropertiesRoute: WaterPropertiesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -84,13 +84,22 @@ describe("Scientific project rules", () => {
       "RBF Support Vector Regression",
       "XGBoost",
       "Random Forest",
+      "Physics Model"
     ]);
   });
-  it("offers all seven measured output targets", () => {
+  it("offers the measured process, energy, and water-quality output targets", () => {
     expect(targets.map((target) => target.label)).toEqual([
       "Condensate mass (g)",
       "Recovery (%)",
       "Evaporation rate (g/min)",
+      "Latent heat of vaporization (kJ/kg)",
+      "Total theoretical energy (kJ)",
+      "Theoretical power (W)",
+      "Theoretical energy from bath (kWh)",
+      "Energy consumed from plasma (kWh)",
+      "Electrical power (W)",
+      "Total energy from bath and plasma (kWh)",
+      "Specific energy consumption (kWh/kg)",
       "pH",
       "ORP (mV)",
       "Conductivity (mS/cm)",
@@ -108,7 +117,15 @@ describe("Scientific project rules", () => {
     const result = calculatePrediction({ ...defaultInputs, volume: 250 });
     expect(result.mass).toBeCloseTo(result.recovery * 2.5);
   });
-  it("does not include a vacuum or pressure input", () => {
-    expect(defaultInputs).not.toHaveProperty("pressure");
+  it("includes the additional measured operating inputs", () => {
+    expect(defaultInputs).toMatchObject({
+      duty: 50,
+      frequency: 0,
+      replicate: 1,
+      gap: 5,
+      vacuum: 20.79,
+      roomTemperature: 21,
+      heatCapacity: 4.18,
+    });
   });
 });

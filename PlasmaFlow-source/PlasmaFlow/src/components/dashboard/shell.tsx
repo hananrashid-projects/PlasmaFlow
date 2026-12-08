@@ -7,15 +7,17 @@ import {
   Grid2X2,
   Database,
   ChartBar,
+  History,
+  Trophy,
   ListChecks,
   Info,
   PanelLeftClose,
   PanelLeftOpen,
-  FlaskConical,
   ChevronRight,
   CircleHelp,
   ArrowUpRight,
   Droplets,
+  Beaker,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { models, type Model } from "@/lib/mock-data";
@@ -26,8 +28,12 @@ const ModelContext = createContext<{ model: Model; setModel: (model: Model) => v
 });
 export const useModel = () => useContext(ModelContext);
 const navigation = [
-  { to: "/", label: "Overview", icon: LayoutDashboard },
+  { to: "/", label: "Dashboard", icon: LayoutDashboard },
   { to: "/run-prediction", label: "Run prediction", icon: SlidersHorizontal },
+  { to: "/run-history", label: "Run history", icon: History },
+  { to: "/optimize-parameters", label: "Optimize parameters", icon: Trophy },
+  { to: "/water-properties", label: "Water properties", icon: Droplets },
+  { to: "/water-analysis", label: "Water analysis", icon: Beaker },
   { to: "/model-comparison", label: "Model comparison", icon: ChartNoAxesCombined },
   { to: "/plasma-benefit-map", label: "Plasma benefit map", icon: Grid2X2 },
   { to: "/dataset-explorer", label: "Dataset explorer", icon: Database },
@@ -43,91 +49,82 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   return (
     <ResearchSettingsProvider>
       <ModelContext.Provider value={{ model, setModel }}>
-      <aside className={`sidebar ${collapsed ? "collapsed" : ""}`}>
-        <Link to="/" className="flex items-center gap-3 border-b px-5 h-[78px] no-underline">
-          <div className="bg-primary text-primary-foreground rounded-md p-2">
-            <Droplets size={22} />
-          </div>
-          {!collapsed && (
-            <div className="sidebar-label">
-              <div className="font-semibold text-base">
-                Plasma<span className="text-primary">Flow</span>
-              </div>
-              <div className="text-[10px] text-muted-foreground mt-0.5">DESALINATION RESEARCH</div>
-            </div>
-          )}
-        </Link>
-        <div className="px-4 pt-7 pb-3">
-          <span className="eyebrow sidebar-label">Research workspace</span>
-        </div>
-        <nav className="px-3">
-          {navigation.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              title={item.label}
-              className={`nav-item ${path === item.to ? "active" : ""}`}
-            >
-              <item.icon size={18} />
-              {!collapsed && <span className="sidebar-label text-[13px]">{item.label}</span>}
-            </Link>
-          ))}
-        </nav>
-        <div className="mt-auto p-4">
-          <div className="sidebar-label border-t pt-5 mb-5">
-            <div className="flex items-center gap-2 text-xs font-medium">
-              <FlaskConical size={15} className="text-teal" />
-              Research prototype
-            </div>
-            <p className="text-[11px] text-muted-foreground leading-relaxed mt-2">
-              Experimental data · Demo models
-              <br />
-              No live plant connection
-            </p>
-          </div>
-          <div className="flex items-center gap-3 border-t pt-4">
-            <div className="text-primary bg-accent rounded-full w-8 h-8 flex items-center justify-center font-semibold text-xs">
-              HB
+        <aside className={`sidebar ${collapsed ? "collapsed" : ""}`}>
+          <Link to="/" className="flex items-center gap-3 border-b px-5 h-[78px] no-underline">
+            <div className="bg-primary text-primary-foreground rounded-md p-2">
+              <Droplets size={22} />
             </div>
             {!collapsed && (
               <div className="sidebar-label">
-                <div className="text-xs font-medium">HBKU Research</div>
-                <div className="text-[10px] text-muted-foreground">QEERI · QCRI</div>
+                <div className="font-semibold text-base">
+                  Plasma<span className="text-primary">Flow</span>
+                </div>
+                <div className="text-[10px] text-muted-foreground mt-0.5">
+                  DESALINATION RESEARCH
+                </div>
               </div>
             )}
+          </Link>
+          <div className="px-4 pt-7 pb-3">
+            <span className="eyebrow sidebar-label">Research workspace</span>
           </div>
-        </div>
-      </aside>
-      <div className={`app-main ${collapsed ? "collapsed" : ""}`}>
-        <header className="h-[78px] border-b flex items-center justify-between px-5 md:px-9 gap-3">
-          <div className="flex items-center gap-3 text-xs">
-            <Button
-              variant="ghost"
-              size="icon"
-              title={collapsed ? "Expand navigation" : "Collapse navigation"}
-              aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
-              onClick={() => setCollapsed(!collapsed)}
-            >
-              {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
-            </Button>
-            <span className="text-muted-foreground hidden sm:block">Workspace</span>
-            <ChevronRight size={13} className="text-muted-foreground hidden sm:block" />
-            <span>{current?.label}</span>
-          </div>
-          <div className="flex items-center gap-4">
-            <span className="badge">
-              <span className="status-dot" />
-              Demo mode
-            </span>
-            <Button variant="ghost" size="icon" asChild title="Project information">
-              <Link to="/project-information" aria-label="Project information">
-                <CircleHelp />
+          <nav className="px-3">
+            {navigation.map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                title={item.label}
+                className={`nav-item ${path === item.to ? "active" : ""}`}
+              >
+                <item.icon size={18} />
+                {!collapsed && <span className="sidebar-label text-[13px]">{item.label}</span>}
               </Link>
-            </Button>
+            ))}
+          </nav>
+          <div className="mt-auto p-4">
+            <div className="flex items-center gap-3 border-t pt-4">
+              <div className="text-primary bg-accent rounded-full w-8 h-8 flex items-center justify-center font-semibold text-xs">
+                HB
+              </div>
+              {!collapsed && (
+                <div className="sidebar-label">
+                  <div className="text-xs font-medium">HBKU Research</div>
+                  <div className="text-[10px] text-muted-foreground">QEERI · QCRI</div>
+                </div>
+              )}
+            </div>
           </div>
-        </header>
-        {children}
-      </div>
+        </aside>
+        <div className={`app-main ${collapsed ? "collapsed" : ""}`}>
+          <header className="h-[78px] border-b flex items-center justify-between px-5 md:px-9 gap-3">
+            <div className="flex items-center gap-3 text-xs">
+              <Button
+                variant="ghost"
+                size="icon"
+                title={collapsed ? "Expand navigation" : "Collapse navigation"}
+                aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
+                onClick={() => setCollapsed(!collapsed)}
+              >
+                {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
+              </Button>
+              <span className="text-muted-foreground hidden sm:block">Workspace</span>
+              <ChevronRight size={13} className="text-muted-foreground hidden sm:block" />
+              <span>{current?.label}</span>
+            </div>
+            <div className="flex items-center gap-4">
+              <span className="badge">
+                <span className="status-dot" />
+                Demo mode
+              </span>
+              <Button variant="ghost" size="icon" asChild title="Project information">
+                <Link to="/project-information" aria-label="Project information">
+                  <CircleHelp />
+                </Link>
+              </Button>
+            </div>
+          </header>
+          {children}
+        </div>
       </ModelContext.Provider>
     </ResearchSettingsProvider>
   );

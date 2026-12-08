@@ -121,18 +121,28 @@ export const modelData = [
 export type ResearchSettings = {
   volume: number;
   duty: number;
+  frequency: number;
+  replicate: number;
   voltage: number;
   power: number;
-  salinity: number;
   gap: number;
+  vacuum: number;
+  roomTemperature: number;
+  heatCapacity: number;
+  salinity: number;
 };
 export const defaultResearchSettings: ResearchSettings = {
   volume: 500,
   duty: 50,
-  voltage: 12000,
+  frequency: 0,
+  replicate: 1,
+  voltage: 120,
   power: 30,
-  salinity: 35,
   gap: 5,
+  vacuum: 20.79,
+  roomTemperature: 21,
+  heatCapacity: 4.18,
+  salinity: 35,
 };
 export const targets = [
   { key: "mass", label: "Condensate mass (g)", unit: "g", decimals: 1 },
@@ -144,12 +154,38 @@ export const targets = [
   { key: "tension", label: "Surface tension (mN/m)", unit: "mN/m", decimals: 1 },
 ] as const;
 export type Target = (typeof targets)[number]["label"];
+export const chemistryGroups = [
+  { key: "none", label: "No chemistry analysis" },
+  { key: "anions", label: "IC – anions (mg/L)" },
+  { key: "elements", label: "ICP-OES – elements (mg/L)" },
+] as const;
+export type ChemistryGroup = (typeof chemistryGroups)[number]["key"];
+export const chemistryAnalytes = {
+  none: [],
+  anions: [
+    "Chloride (Cl⁻)",
+    "Sulfate (SO₄²⁻)",
+    "Nitrate (NO₃⁻)",
+    "Nitrite (NO₂⁻)",
+    "Bromide (Br⁻)",
+  ],
+  elements: [
+    "Boron (B)",
+    "Calcium (Ca)",
+    "Magnesium (Mg)",
+    "Potassium (K)",
+    "Sodium (Na)",
+    "Strontium (Sr)",
+  ],
+} as const;
 export type Inputs = ResearchSettings & {
   model: Model;
   temperature: number;
   time: number;
   plasma: boolean;
   target: Target;
+  chemistryGroup: ChemistryGroup;
+  analyte: string;
 };
 export const defaultInputs: Inputs = {
   ...defaultResearchSettings,
@@ -158,6 +194,8 @@ export const defaultInputs: Inputs = {
   time: 90,
   plasma: true,
   target: "Recovery (%)",
+  chemistryGroup: "none",
+  analyte: "",
 };
 const modelAdjustments: Record<Model, number> = {
   "Mean baseline": 1,
@@ -199,22 +237,34 @@ export function calculatePrediction(input: Inputs) {
       : (base + (input.plasma ? effect : 0)) * modelAdjustments[input.model];
   const mass = (recovery * input.volume) / 100;
   const baseline = input.model === "Mean baseline";
+  const latentHeat = 2500.9 - 2.36 * input.temperature;
+  const theoreticalEnergy =
+    (mass / 1000) * (input.heatCapacity * (input.temperature - input.roomTemperature) + latentHeat);
+  const theoreticalPower = (theoreticalEnergy * 1000) / (input.time * 60);
+  const energyFromBath = theoreticalEnergy / 3600;
+  const electricalPower = input.plasma ? input.power : 0;
+  const plasmaEnergy = (electricalPower * input.time) / 3_600_000;
+  const totalEnergy = energyFromBath + plasmaEnergy;
   return {
     recovery,
     mass,
     rate: mass / input.time,
-    ph: baseline
-      ? 7.1
-      : 7.3 - (input.plasma ? 0.4 : 0) + (input.temperature - 70) * 0.015,
+    latentHeat,
+    theoreticalEnergy,
+    theoreticalPower,
+    energyFromBath,
+    plasmaEnergy,
+    electricalPower,
+    totalEnergy,
+    specificEnergy: mass ? totalEnergy / (mass / 1000) : 0,
+    ph: baseline ? 7.1 : 7.3 - (input.plasma ? 0.4 : 0) + (input.temperature - 70) * 0.015,
     orp: baseline
       ? 240
       : (input.plasma ? 294 : 197) + (input.temperature - 70) * (input.plasma ? 1.1 : 0.4),
     conductivity: baseline
       ? 52.8
       : 52 + (input.temperature - 65) * 0.16 + (input.time - 60) * 0.006,
-    tension: baseline
-      ? 68.3
-      : (input.plasma ? 65.7 : 71.4) - (input.temperature - 70) * 0.04,
+    tension: baseline ? 68.3 : (input.plasma ? 65.7 : 71.4) - (input.temperature - 70) * 0.04,
     uncertainty: modelUncertainty[input.model],
   };
 }
@@ -232,7 +282,22 @@ export type Run = {
   orp: number;
   conductivity: number;
   tension: number;
+  duty: number;
+  frequency: number;
+  gap: number;
+  roomTemperature: number;
+  heatCapacity: number;
+  latentHeat: number;
+  theoreticalEnergy: number;
+  theoreticalPower: number;
+  energyFromBath: number;
+  plasmaEnergy: number;
+  electricalPower: number;
+  totalEnergy: number;
+  specificEnergy: number;
+  chemistry?: Record<Exclude<ChemistryGroup, "none">, ChemistryReading[]>;
 };
+export type ChemistryReading = { label: string; value: string };
 export const dataset: Run[] = constants.temperatures.flatMap((temperature, ti) =>
   constants.times.flatMap((time, ri) =>
     [false, true].flatMap((plasma, pi) =>
@@ -254,6 +319,19 @@ export const dataset: Run[] = constants.temperatures.flatMap((temperature, ti) =
           orp: plasma ? 286 + replicate * 4 : 194 + replicate * 3,
           conductivity: 52 + ti * 0.8 + replicate * 0.2,
           tension: plasma ? 65.4 + replicate * 0.3 : 71.2 + replicate * 0.2,
+          duty: defaultInputs.duty,
+          frequency: defaultInputs.frequency,
+          gap: defaultInputs.gap,
+          roomTemperature: defaultInputs.roomTemperature,
+          heatCapacity: defaultInputs.heatCapacity,
+          latentHeat: result.latentHeat,
+          theoreticalEnergy: result.theoreticalEnergy,
+          theoreticalPower: result.theoreticalPower,
+          energyFromBath: result.energyFromBath,
+          plasmaEnergy: result.plasmaEnergy,
+          electricalPower: result.electricalPower,
+          totalEnergy: result.totalEnergy,
+          specificEnergy: result.specificEnergy,
         };
       }),
     ),
@@ -264,6 +342,12 @@ export const performance = constants.times.map((time) => ({
   off: calculatePrediction({ ...defaultInputs, time, plasma: false }).recovery,
   on: calculatePrediction({ ...defaultInputs, time, plasma: true }).recovery,
 }));
+export const energyPerformance = constants.times.map((time) => ({
+  time: `${time} min`,
+  off: calculatePrediction({ ...defaultInputs, time, plasma: false }).totalEnergy,
+  on: calculatePrediction({ ...defaultInputs, time, plasma: true }).totalEnergy,
+}));
+export type EnergyPerformancePoint = (typeof energyPerformance)[number];
 const workbookDatasetUrl = "/data/plasma-project.xlsx";
 
 type SpreadsheetRow = Array<string | number | boolean | null | undefined>;
@@ -280,9 +364,86 @@ function columnIndex(headers: SpreadsheetRow, name: string) {
   return index;
 }
 
+function optionalColumnIndex(headers: SpreadsheetRow, name: string) {
+  return headers.findIndex((value) => value === name);
+}
+
 function numberValue(value: unknown) {
   const number = typeof value === "number" ? value : Number(value);
   return Number.isFinite(number) ? number : 0;
+}
+
+function textValue(value: unknown) {
+  return value === null || value === undefined || value === "" ? "Not recorded" : String(value);
+}
+
+function isDistillateMeasurement(
+  row: SpreadsheetRow,
+  idColumn: number,
+  massColumn: number,
+  recoveryColumn: number,
+) {
+  const id = String(row[idColumn] ?? "").trim();
+  return (
+    /^R\d+$/.test(id) && numberValue(row[massColumn]) > 0 && numberValue(row[recoveryColumn]) > 0
+  );
+}
+
+async function loadWorkbookEnergyPerformance(
+  selectedTemperature: number,
+): Promise<EnergyPerformancePoint[]> {
+  const response = await fetch(workbookDatasetUrl);
+  if (!response.ok) throw new Error(`Could not load project workbook (${response.status}).`);
+
+  const XLSX = await import("xlsx");
+  const workbook = XLSX.read(await response.arrayBuffer(), { type: "array" });
+  const measurementsSheet = workbook.Sheets["Measurements Dataset"];
+  if (!measurementsSheet) throw new Error("The Measurement Dataset worksheet is missing.");
+
+  const rows = XLSX.utils.sheet_to_json<SpreadsheetRow>(measurementsSheet, {
+    header: 1,
+    defval: null,
+  });
+  const headerRow = findHeaderRow(rows, "Run ID");
+  const headers = rows[headerRow] ?? [];
+  const timeColumn = columnIndex(headers, "Experimental duration (min)");
+  const plasmaColumn = columnIndex(headers, "Plasma");
+  const temperatureColumn = columnIndex(headers, "Target evaporation temperature (°C)");
+  const energyColumn = columnIndex(headers, "Q_theoretical = m_recovered × (Cp × ΔT + h_fg)");
+  const idColumn = columnIndex(headers, "Run ID");
+  const massColumn = columnIndex(headers, "Condensate mass recovered (g)");
+  const recoveryColumn = columnIndex(headers, "Process recovery (%)");
+  const totals = new Map<string, { sum: number; count: number }>();
+
+  for (const row of rows.slice(headerRow + 1)) {
+    if (!isDistillateMeasurement(row, idColumn, massColumn, recoveryColumn)) continue;
+    const time = numberValue(row[timeColumn]);
+    const plasma = String(row[plasmaColumn] ?? "").trim();
+    const temperature = numberValue(row[temperatureColumn]);
+    const energy = numberValue(row[energyColumn]);
+    if (
+      temperature !== selectedTemperature ||
+      !constants.times.includes(time) ||
+      (plasma !== "ON" && plasma !== "OFF") ||
+      !energy
+    )
+      continue;
+    const key = `${time}-${plasma}`;
+    const current = totals.get(key) ?? { sum: 0, count: 0 };
+    totals.set(key, { sum: current.sum + energy, count: current.count + 1 });
+  }
+
+  return constants.times.map((time) => {
+    const off = totals.get(`${time}-OFF`);
+    const on = totals.get(`${time}-ON`);
+    if (!off || !on || off.count !== 3 || on.count !== 3)
+      throw new Error(`Expected three energy replicates per plasma condition at ${time} minutes.`);
+    return {
+      time: `${time} min`,
+      off: off.sum / off.count,
+      on: on.sum / on.count,
+    };
+  });
 }
 
 async function loadWorkbookRuns(): Promise<Run[]> {
@@ -300,54 +461,115 @@ async function loadWorkbookRuns(): Promise<Run[]> {
   });
   const headerRow = findHeaderRow(rows, "Run ID");
   const headers = rows[headerRow] ?? [];
+  const groupHeaders = rows[headerRow - 1] ?? [];
   const columns = {
     id: columnIndex(headers, "Run ID"),
     condition: columnIndex(headers, "Condition ID"),
     plasma: columnIndex(headers, "Plasma"),
     replicate: columnIndex(headers, "Replicate"),
-    temperature: columnIndex(headers, "Target T (°C)"),
-    time: columnIndex(headers, "Time (min)"),
-    sample: columnIndex(headers, "Sample"),
-    mass: columnIndex(headers, "Condensate mass (g)"),
+    temperature: columnIndex(headers, "Target evaporation temperature (°C)"),
+    time: columnIndex(headers, "Experimental duration (min)"),
+    duty: columnIndex(headers, "Duty cycle (%)"),
+    frequency: columnIndex(headers, "Frecuency (khz)"),
+    gap: columnIndex(headers, "effective gap (mm)"),
+    roomTemperature: columnIndex(headers, "Room temp. (°C)"),
+    heatCapacity: columnIndex(headers, "Specific heat capacity (kJ/kg·K)"),
+    mass: columnIndex(headers, "Condensate mass recovered (g)"),
     recovery: columnIndex(headers, "Process recovery (%)"),
+    latentHeat: columnIndex(headers, " Function of Temp"),
+    theoreticalEnergy: columnIndex(headers, "Q_theoretical = m_recovered × (Cp × ΔT + h_fg)"),
+    theoreticalPower: columnIndex(headers, "Energy_kJ*1000/(Duration_min*60)"),
+    energyFromBath: columnIndex(headers, "Energy_kJ/3600"),
+    plasmaEnergy: optionalColumnIndex(groupHeaders, "Energy consumed from plasma (kWh)"),
+    electricalPower: optionalColumnIndex(groupHeaders, " Electrical power (W)"),
+    totalEnergy: optionalColumnIndex(groupHeaders, "Total energy from bath and plasma (kWh)"),
+    specificEnergy: optionalColumnIndex(groupHeaders, "Specific energy consumption (kWh/kg)"),
     ph: columnIndex(headers, "pH Avg"),
     orp: columnIndex(headers, "ORP Avg (mV)"),
     conductivity: columnIndex(headers, "Cond. Avg"),
     conductivityUnit: columnIndex(headers, "Unit"),
     tension: columnIndex(headers, "SFT Avg (mN/m)"),
+    chloride: columnIndex(headers, "Cl⁻, Chloride"),
+    sulfate: columnIndex(headers, "SO₄²⁻ ,  Sulfate"),
+    nitrate: columnIndex(headers, "NO₃⁻,  Nitrate"),
+    nitrite: columnIndex(headers, "NO₂⁻,  Nitrite"),
+    bromide: columnIndex(headers, "Br⁻ ,  Bromide"),
+    boron: columnIndex(headers, "B"),
+    calcium: columnIndex(headers, "Ca"),
+    magnesium: columnIndex(headers, "Mg"),
+    potassium: columnIndex(headers, "K"),
+    sodium: columnIndex(headers, "Na"),
+    strontium: columnIndex(headers, "Sr"),
   };
 
   const runs = rows.slice(headerRow + 1).flatMap((row) => {
+    if (!isDistillateMeasurement(row, columns.id, columns.mass, columns.recovery)) return [];
     const id = String(row[columns.id] ?? "").trim();
-    const sample = String(row[columns.sample] ?? "").trim().toLowerCase();
-    if (!/^R\d+$/.test(id) || sample !== "distillate") return [];
     const mass = numberValue(row[columns.mass]);
+    const recovery = numberValue(row[columns.recovery]);
     const time = numberValue(row[columns.time]);
     const conductivity = numberValue(row[columns.conductivity]);
     const conductivityUnit = String(row[columns.conductivityUnit] ?? "").toLowerCase();
-    return [{
-      id,
-      condition: String(row[columns.condition] ?? "Unknown").trim(),
-      plasma: String(row[columns.plasma] ?? "").trim(),
-      replicate: numberValue(row[columns.replicate]),
-      temperature: numberValue(row[columns.temperature]),
-      time,
-      mass,
-      recovery: numberValue(row[columns.recovery]),
-      rate: time ? mass / time : 0,
-      ph: numberValue(row[columns.ph]),
-      orp: numberValue(row[columns.orp]),
-      conductivity: conductivityUnit.includes("µs") || conductivityUnit.includes("μs")
-        ? conductivity / 1000
-        : conductivity,
-      tension: numberValue(row[columns.tension]),
-    }];
+    return [
+      {
+        id,
+        condition: String(row[columns.condition] ?? "Unknown").trim(),
+        plasma: String(row[columns.plasma] ?? "").trim(),
+        replicate: numberValue(row[columns.replicate]),
+        temperature: numberValue(row[columns.temperature]),
+        time,
+        mass,
+        recovery,
+        rate: time ? mass / time : 0,
+        ph: numberValue(row[columns.ph]),
+        orp: numberValue(row[columns.orp]),
+        conductivity:
+          conductivityUnit.includes("µs") || conductivityUnit.includes("μs")
+            ? conductivity / 1000
+            : conductivity,
+        tension: numberValue(row[columns.tension]),
+        duty: numberValue(row[columns.duty]),
+        frequency: numberValue(row[columns.frequency]),
+        gap: numberValue(row[columns.gap]),
+        roomTemperature: numberValue(row[columns.roomTemperature]),
+        heatCapacity: numberValue(row[columns.heatCapacity]),
+        latentHeat: numberValue(row[columns.latentHeat]),
+        theoreticalEnergy: numberValue(row[columns.theoreticalEnergy]),
+        theoreticalPower: numberValue(row[columns.theoreticalPower]),
+        energyFromBath: numberValue(row[columns.energyFromBath]),
+        plasmaEnergy: columns.plasmaEnergy === -1 ? 0 : numberValue(row[columns.plasmaEnergy]),
+        electricalPower:
+          columns.electricalPower === -1 ? 0 : numberValue(row[columns.electricalPower]),
+        totalEnergy: columns.totalEnergy === -1 ? 0 : numberValue(row[columns.totalEnergy]),
+        specificEnergy:
+          columns.specificEnergy === -1 ? 0 : numberValue(row[columns.specificEnergy]),
+        chemistry: {
+          anions: [
+            ["Chloride (Cl⁻)", columns.chloride],
+            ["Sulfate (SO₄²⁻)", columns.sulfate],
+            ["Nitrate (NO₃⁻)", columns.nitrate],
+            ["Nitrite (NO₂⁻)", columns.nitrite],
+            ["Bromide (Br⁻)", columns.bromide],
+          ].map(([label, column]) => ({ label, value: textValue(row[column]) })),
+          elements: [
+            ["Boron (B)", columns.boron],
+            ["Calcium (Ca)", columns.calcium],
+            ["Magnesium (Mg)", columns.magnesium],
+            ["Potassium (K)", columns.potassium],
+            ["Sodium (Na)", columns.sodium],
+            ["Strontium (Sr)", columns.strontium],
+          ].map(([label, column]) => ({ label, value: textValue(row[column]) })),
+        },
+      },
+    ];
   });
-  if (runs.length === 0) throw new Error("No distillate records were found in Measurement Dataset.");
+  if (runs.length === 0)
+    throw new Error("No distillate records were found in Measurement Dataset.");
   return runs;
 }
 
 let workbookRuns: Promise<Run[]> | undefined;
+const workbookEnergyPerformance = new Map<number, Promise<EnergyPerformancePoint[]>>();
 // Frontend-only integration boundary. Replace these implementations with API calls later.
 const demoResponse = async <T>(data: T): Promise<T> => {
   await new Promise((resolve) => setTimeout(resolve, 450));
@@ -365,3 +587,31 @@ export const getDatasetRuns = () => {
   });
   return workbookRuns;
 };
+export const getEnergyPerformance = (temperature = 70) => {
+  if (typeof window === "undefined") return demoResponse(energyPerformance);
+  if (!workbookEnergyPerformance.has(temperature)) {
+    workbookEnergyPerformance.set(
+      temperature,
+      loadWorkbookEnergyPerformance(temperature).catch((error) => {
+        console.error(
+          "Using calculated fallback energy data because the workbook could not be loaded.",
+          error,
+        );
+        return energyPerformance;
+      }),
+    );
+  }
+  return workbookEnergyPerformance.get(temperature)!;
+};
+export async function getChemistryResults(input: Inputs): Promise<ChemistryReading[]> {
+  if (input.chemistryGroup === "none") return [];
+  const runs = await getDatasetRuns();
+  const match = runs.find(
+    (run) =>
+      run.temperature === input.temperature &&
+      run.time === input.time &&
+      run.plasma === (input.plasma ? "ON" : "OFF") &&
+      run.replicate === input.replicate,
+  );
+  return match?.chemistry?.[input.chemistryGroup] ?? [];
+}

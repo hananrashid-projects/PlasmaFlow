@@ -9,12 +9,21 @@ import {
   Legend,
   LineChart,
   Line,
+  PieChart,
+  Pie,
+  RadarChart,
+  Radar,
+  PolarGrid,
+  PolarAngleAxis,
+  PolarRadiusAxis,
   ScatterChart,
   Scatter,
   Cell,
   ReferenceLine,
+  LabelList,
 } from "recharts";
 import { recoveryEffects, evaporationEffects, constants, type Run } from "@/lib/mock-data";
+import type { PredictionRun } from "@/lib/run-history";
 export function PerformanceChart({ data }: { data: { time: string; off: number; on: number }[] }) {
   return (
     <div className="chart-box">
@@ -49,6 +58,168 @@ export function PerformanceChart({ data }: { data: { time: string; off: number; 
           />
         </BarChart>
       </ResponsiveContainer>
+    </div>
+  );
+}
+export function EnergyChart({ data }: { data: { time: string; off: number; on: number }[] }) {
+  return (
+    <div className="chart-box">
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={data} barGap={6} margin={{ top: 12, right: 10, left: 0, bottom: 0 }}>
+          <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 3" />
+          <XAxis dataKey="time" axisLine={false} tickLine={false} />
+          <YAxis
+            axisLine={false}
+            tickLine={false}
+            tickFormatter={(value) => `${value.toFixed(2)}`}
+            width={44}
+          />
+          <Tooltip
+            formatter={(value: number) => `${value.toFixed(1)} kJ`}
+            cursor={{ fill: "var(--muted)" }}
+          />
+          <Legend />
+          <Bar
+            name="Plasma OFF"
+            dataKey="off"
+            fill="var(--blue)"
+            radius={[3, 3, 0, 0]}
+            maxBarSize={32}
+          >
+            <LabelList
+              dataKey="off"
+              position="top"
+              formatter={(value: number) => value.toFixed(1)}
+              fontSize={11}
+            />
+          </Bar>
+          <Bar
+            name="Plasma ON"
+            dataKey="on"
+            fill="var(--teal)"
+            radius={[3, 3, 0, 0]}
+            maxBarSize={32}
+          >
+            <LabelList
+              dataKey="on"
+              position="top"
+              formatter={(value: number) => value.toFixed(1)}
+              fontSize={11}
+            />
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+export function WaterPropertyChart({
+  label,
+  unit,
+  decimals,
+  off,
+  on,
+  visualization = "bar",
+  showPercentage = true,
+}: {
+  label: string;
+  unit: string;
+  decimals: number;
+  off: number;
+  on: number;
+  visualization?: "bar" | "pie";
+  showPercentage?: boolean;
+}) {
+  const data = [
+    { state: "Plasma OFF", value: off, fill: "var(--blue)" },
+    { state: "Plasma ON", value: on, fill: "var(--teal)" },
+  ];
+  const percentageChange = off === 0 ? undefined : ((on - off) / off) * 100;
+  return (
+    <div className="chart-box flex items-stretch gap-2">
+      <div className="h-full min-w-0 flex-1">
+        <ResponsiveContainer width="100%" height="100%">
+          {visualization === "pie" ? (
+            <PieChart>
+              <Tooltip
+                formatter={(value: number) => value.toFixed(decimals) + (unit ? " " + unit : "")}
+              />
+              <Legend verticalAlign="bottom" height={30} />
+              <Pie
+                data={data}
+                dataKey="value"
+                nameKey="state"
+                cx="50%"
+                cy="45%"
+                outerRadius="70%"
+                label={({ value }) => value.toFixed(decimals)}
+              >
+                {data.map((item) => (
+                  <Cell key={item.state} fill={item.fill} />
+                ))}
+              </Pie>
+            </PieChart>
+          ) : (
+            <BarChart data={data} margin={{ top: 24, right: 14, left: 0, bottom: 0 }}>
+              <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 3" />
+              <XAxis dataKey="state" axisLine={false} tickLine={false} />
+              <YAxis axisLine={false} tickLine={false} width={46} />
+              <Tooltip
+                formatter={(value: number) => value.toFixed(decimals) + (unit ? " " + unit : "")}
+              />
+              <Bar dataKey="value" name={label} radius={[3, 3, 0, 0]} maxBarSize={62}>
+                {data.map((item) => (
+                  <Cell key={item.state} fill={item.fill} />
+                ))}
+                <LabelList
+                  dataKey="value"
+                  position="top"
+                  formatter={(value: number) => value.toFixed(decimals)}
+                  fontSize={11}
+                />
+              </Bar>
+            </BarChart>
+          )}
+        </ResponsiveContainer>
+      </div>
+      <div className="w-24 shrink-0 border-l pl-3 flex flex-col justify-center">
+        <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
+          {showPercentage ? "ON vs OFF" : "Δ pH"}
+        </p>
+        <p
+          className="text-lg font-semibold mt-1"
+          style={{
+            color:
+              percentageChange !== undefined && percentageChange < 0
+                ? "var(--blue)"
+                : "var(--teal)",
+          }}
+        >
+          {showPercentage ? (
+            percentageChange === undefined ? (
+              "N/A"
+            ) : (
+              <>
+                {percentageChange >= 0 ? "+" : ""}
+                {percentageChange.toFixed(1)}%
+              </>
+            )
+          ) : (
+            <>
+              {on - off >= 0 ? "+" : ""}
+              {(on - off).toFixed(decimals)}
+            </>
+          )}
+        </p>
+        <p className="text-[10px] text-muted-foreground mt-1">
+          {showPercentage
+            ? percentageChange === undefined
+              ? "No OFF baseline"
+              : percentageChange >= 0
+                ? "increase"
+                : "decrease"
+            : "pH units"}
+        </p>
+      </div>
     </div>
   );
 }
@@ -260,6 +431,233 @@ export function ReplicateChart({ runs, variable }: { runs: Run[]; variable: "rec
             dot={{ r: 3, fill: "var(--teal)" }}
           />
         </LineChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+export type PredictionHistoryMetric =
+  "recovery" | "mass" | "rate" | "ph" | "orp" | "conductivity" | "tension";
+
+const historyMetricLabels: Record<PredictionHistoryMetric, string> = {
+  recovery: "Recovery (%)",
+  mass: "Condensate mass (g)",
+  rate: "Evaporation rate (g/min)",
+  ph: "pH",
+  orp: "ORP (mV)",
+  conductivity: "Conductivity (mS/cm)",
+  tension: "Surface tension (mN/m)",
+};
+
+const historyMetricDecimals: Record<PredictionHistoryMetric, number> = {
+  recovery: 2,
+  mass: 1,
+  rate: 3,
+  ph: 2,
+  orp: 0,
+  conductivity: 2,
+  tension: 1,
+};
+
+export function PredictionHistoryChart({
+  runs,
+  metric,
+  chart,
+}: {
+  runs: PredictionRun[];
+  metric: PredictionHistoryMetric;
+  chart: "bar" | "line" | "pie" | "scatter" | "radar";
+}) {
+  const sortedRuns = [...runs].sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
+  const data = sortedRuns.map((run, index) => ({
+    name: `${run.inputs.temperature}° · ${run.inputs.time}m · ${run.inputs.plasma ? "ON" : "OFF"}`,
+    value: run.result[metric],
+    time: run.inputs.time,
+    plasma: run.inputs.plasma,
+    detail: `Prediction ${index + 1}: ${run.inputs.model}, ${run.inputs.temperature} °C, ${run.inputs.time} min, plasma ${run.inputs.plasma ? "ON" : "OFF"}`,
+    savedAt: new Date(run.createdAt).toLocaleString(),
+  }));
+  const chartProps = {
+    data,
+    margin: { left: 0, right: 24, top: 16, bottom: 14 },
+  };
+  const radarMetrics: PredictionHistoryMetric[] = [
+    "recovery",
+    "mass",
+    "rate",
+    "ph",
+    "orp",
+    "conductivity",
+    "tension",
+  ];
+  const metricMaximums = Object.fromEntries(
+    radarMetrics.map((key) => [
+      key,
+      Math.max(...sortedRuns.map((run) => Math.abs(run.result[key])), 1),
+    ]),
+  ) as Record<PredictionHistoryMetric, number>;
+  const radarData = radarMetrics.map((key) => ({
+    metric: historyMetricLabels[key],
+    ...Object.fromEntries(
+      sortedRuns.map((run, index) => [
+        `run-${index}`,
+        (run.result[key] / metricMaximums[key]) * 100,
+      ]),
+    ),
+  }));
+  return (
+    <div className="chart-box chart-tall">
+      <ResponsiveContainer width="100%" height="100%">
+        {chart === "bar" ? (
+          <BarChart {...chartProps}>
+            <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 3" />
+            <XAxis
+              dataKey="name"
+              axisLine={false}
+              tickLine={false}
+              interval={0}
+              angle={-18}
+              textAnchor="end"
+              height={54}
+            />
+            <YAxis axisLine={false} tickLine={false} width={48} />
+            <Tooltip
+              labelFormatter={(_, payload) => payload[0]?.payload?.detail ?? ""}
+              formatter={(value: number) =>
+                `${value.toFixed(historyMetricDecimals[metric])} ${historyMetricLabels[metric].match(/\((.*)\)/)?.[1] ?? ""}`.trim()
+              }
+            />
+            <Bar
+              dataKey="value"
+              name={historyMetricLabels[metric]}
+              fill="var(--teal)"
+              radius={[3, 3, 0, 0]}
+            />
+          </BarChart>
+        ) : chart === "line" ? (
+          <LineChart {...chartProps}>
+            <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 3" />
+            <XAxis
+              dataKey="name"
+              axisLine={false}
+              tickLine={false}
+              interval={0}
+              angle={-18}
+              textAnchor="end"
+              height={54}
+            />
+            <YAxis axisLine={false} tickLine={false} width={48} />
+            <Tooltip
+              labelFormatter={(_, payload) => payload[0]?.payload?.detail ?? ""}
+              formatter={(value: number) =>
+                `${value.toFixed(historyMetricDecimals[metric])} ${historyMetricLabels[metric].match(/\((.*)\)/)?.[1] ?? ""}`.trim()
+              }
+            />
+            <Line
+              dataKey="value"
+              name={historyMetricLabels[metric]}
+              stroke="var(--teal)"
+              strokeWidth={2}
+              dot={{ r: 4, fill: "var(--teal)" }}
+            />
+          </LineChart>
+        ) : chart === "pie" ? (
+          <PieChart>
+            <Tooltip
+              labelFormatter={(_, payload) => payload[0]?.payload?.detail ?? ""}
+              formatter={(value: number) =>
+                `${value.toFixed(historyMetricDecimals[metric])} ${historyMetricLabels[metric].match(/\((.*)\)/)?.[1] ?? ""}`.trim()
+              }
+            />
+            <Legend verticalAlign="bottom" height={44} />
+            <Pie
+              data={data}
+              dataKey="value"
+              nameKey="name"
+              name={historyMetricLabels[metric]}
+              cx="50%"
+              cy="45%"
+              outerRadius={105}
+              label={({ name, percent }) => `${name}: ${Math.round((percent ?? 0) * 100)}%`}
+            >
+              {data.map((point, index) => (
+                <Cell
+                  key={point.detail}
+                  fill={
+                    ["var(--teal)", "var(--blue)", "var(--green)", "#7c5ce7", "#e28f3f"][index % 5]
+                  }
+                />
+              ))}
+            </Pie>
+          </PieChart>
+        ) : chart === "scatter" ? (
+          <ScatterChart margin={{ left: 8, right: 24, top: 16, bottom: 26 }}>
+            <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" />
+            <XAxis
+              dataKey="time"
+              type="number"
+              name="Run time"
+              axisLine={false}
+              tickLine={false}
+              label={{
+                value: "Run time (min)",
+                position: "bottom",
+                offset: 8,
+                fill: "var(--muted-foreground)",
+                fontSize: 11,
+              }}
+            />
+            <YAxis
+              dataKey="value"
+              type="number"
+              name={historyMetricLabels[metric]}
+              axisLine={false}
+              tickLine={false}
+              width={48}
+            />
+            <Tooltip
+              labelFormatter={(_, payload) => payload[0]?.payload?.detail ?? ""}
+              formatter={(value: number) =>
+                `${value.toFixed(historyMetricDecimals[metric])} ${historyMetricLabels[metric].match(/\((.*)\)/)?.[1] ?? ""}`.trim()
+              }
+            />
+            <Legend verticalAlign="top" height={30} />
+            <Scatter
+              name="Plasma OFF"
+              data={data.filter((point) => !point.plasma)}
+              fill="var(--blue)"
+            />
+            <Scatter
+              name="Plasma ON"
+              data={data.filter((point) => point.plasma)}
+              fill="var(--teal)"
+            />
+          </ScatterChart>
+        ) : (
+          <RadarChart outerRadius={118} data={radarData}>
+            <PolarGrid stroke="var(--border)" />
+            <PolarAngleAxis
+              dataKey="metric"
+              tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
+            />
+            <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} axisLine={false} />
+            <Legend verticalAlign="bottom" height={48} />
+            {data.map((run, index) => (
+              <Radar
+                key={run.detail}
+                name={run.name}
+                dataKey={`run-${index}`}
+                stroke={
+                  ["var(--teal)", "var(--blue)", "var(--green)", "#7c5ce7", "#e28f3f"][index % 5]
+                }
+                fill={
+                  ["var(--teal)", "var(--blue)", "var(--green)", "#7c5ce7", "#e28f3f"][index % 5]
+                }
+                fillOpacity={0.16}
+              />
+            ))}
+          </RadarChart>
+        )}
       </ResponsiveContainer>
     </div>
   );
